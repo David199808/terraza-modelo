@@ -8,9 +8,13 @@ public class Plato {
     private String nombre;
     private BigDecimal precio;
     private String descripcion;
+    private Categoria categoria;
 
-    public Plato(Long id, String nombre, BigDecimal precio, String descripcion) {
+    public Plato(Long id, String nombre, BigDecimal precio, String descripcion, Categoria categoria) {
         validarPrecio(precio);
+        if (categoria == null) {
+            throw new IllegalArgumentException("La categoría del plato es obligatoria");
+        }
         if (nombre == null || nombre.isBlank()) {
             throw new IllegalArgumentException("El nombre del plato no puede estar vacío");
         }
@@ -18,6 +22,7 @@ public class Plato {
         this.nombre = nombre;
         this.precio = precio;
         this.descripcion = descripcion;
+        this.categoria = categoria;
     }
 
     public Long getId() {
@@ -34,6 +39,10 @@ public class Plato {
 
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
     }
 
     public void setPrecio(BigDecimal precio) {
