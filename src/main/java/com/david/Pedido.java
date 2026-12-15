@@ -1,5 +1,6 @@
 package com.david;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,17 @@ public class Pedido {
     } else {
       items.add(new ItemPedido(plato, cantidad));
     }
+  }
+
+  public BigDecimal total() {
+    BigDecimal total = BigDecimal.ZERO;
+
+    for (ItemPedido item : items) {
+      BigDecimal precio = item.plato().getPrecio();
+      BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
+      total = total.add(precio.multiply(cantidad));
+    }
+    return total;
   }
 
   public List<ItemPedido> getItems() {
