@@ -11,10 +11,9 @@ public class Pedido {
  private EstadoPedido estado = EstadoPedido.RECIBIDO;
 
  public void agregar(Plato plato, int cantidad) {
-  Optional<ItemPedido> existentes = items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
-    .findFirst();
-  if (existentes.isPresent()) {
-   ItemPedido viejo = existentes.get();
+  Optional<ItemPedido> existente = buscarItem(plato);
+  if (existente.isPresent()) {
+   ItemPedido viejo = existente.get();
    items.remove(viejo);
    items.add(new ItemPedido(plato, viejo.cantidad() + cantidad));
   } else {
@@ -26,7 +25,7 @@ public class Pedido {
   if (cantidad <= 0) {
    throw new IllegalArgumentException("La cantidad debe ser mayor que 0");
   }
-  ItemPedido existente = items.stream().filter(i -> i.plato().getId().equals(plato.getId())).findFirst()
+  ItemPedido existente = buscarItem(plato)
     .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
   if (existente.cantidad() < cantidad) {
    throw new IllegalArgumentException("No hay suficientes unidades para restar");
@@ -36,6 +35,12 @@ public class Pedido {
    items.remove(existente);
    items.add(new ItemPedido(plato, existente.cantidad() - cantidad));
   }
+ }
+
+ public void quitar(Plato plato) {
+  ItemPedido existente = buscarItem(plato)
+    .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+  items.remove(existente);
  }
 
  public BigDecimal total() {
@@ -50,5 +55,10 @@ public class Pedido {
 
  public List<ItemPedido> getItems() {
   return List.copyOf(items);
+ }
+
+ private Optional<ItemPedido> buscarItem(Plato plato) {
+  return items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
+    .findFirst();
  }
 }

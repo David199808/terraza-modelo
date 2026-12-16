@@ -105,6 +105,40 @@ public class PedidoTest {
   }
 
   @Test
+  void quitarUnPlatoDeLaListaSinEliminarLosDemas() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+    Plato plato2 = new Plato(2L, "Hamburguesa",
+        new BigDecimal("28000"), "Carne ahumada, salsas de la casa",
+        Categoria.HAMBURGUESAS);
+
+    pedido.agregar(plato, 5);
+    pedido.agregar(plato2, 1);
+    pedido.quitar(plato);
+
+    assertThat(pedido.getItems()).hasSize(1);
+    assertThat(pedido.getItems().get(0).plato().getId()).isEqualTo(2L);
+  }
+
+  @Test
+  void lanzarErrorAlQuitarUnPlatoQueNoEstaEnElPedido() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+    Plato plato2 = new Plato(2L, "Hamburguesa",
+        new BigDecimal("28000"), "Carne ahumada, salsas de la casa",
+        Categoria.HAMBURGUESAS);
+
+    pedido.agregar(plato, 6);
+
+    assertThatThrownBy(() -> pedido.quitar(plato2)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("El plato no está en el pedido");
+  }
+
+  @Test
   void calcularTotalConDiferentesPrecios() {
     Pedido pedido = new Pedido();
 
