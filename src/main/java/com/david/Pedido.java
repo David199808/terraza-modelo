@@ -7,70 +7,70 @@ import java.util.Optional;
 
 public class Pedido {
 
- private List<ItemPedido> items = new ArrayList<>();
- private EstadoPedido estado = EstadoPedido.RECIBIDO;
+  private List<ItemPedido> items = new ArrayList<>();
+  private EstadoPedido estado = EstadoPedido.RECIBIDO;
 
- public void agregar(Plato plato, int cantidad) {
-  Optional<ItemPedido> existente = buscarItem(plato);
-  if (existente.isPresent()) {
-   ItemPedido viejo = existente.get();
-   items.remove(viejo);
-   items.add(new ItemPedido(plato, viejo.cantidad() + cantidad));
-  } else {
-   items.add(new ItemPedido(plato, cantidad));
+  public void agregar(Plato plato, int cantidad) {
+    Optional<ItemPedido> existente = buscarItem(plato);
+    if (existente.isPresent()) {
+      ItemPedido viejo = existente.get();
+      items.remove(viejo);
+      items.add(new ItemPedido(plato, viejo.cantidad() + cantidad));
+    } else {
+      items.add(new ItemPedido(plato, cantidad));
+    }
   }
- }
 
- public void restar(Plato plato, int cantidad) {
-  if (cantidad <= 0) {
-   throw new IllegalArgumentException("La cantidad debe ser mayor que 0");
+  public void restar(Plato plato, int cantidad) {
+    if (cantidad <= 0) {
+      throw new IllegalArgumentException("La cantidad debe ser mayor que 0");
+    }
+    ItemPedido existente = buscarItem(plato)
+        .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+    if (existente.cantidad() < cantidad) {
+      throw new IllegalArgumentException("No hay suficientes unidades para restar");
+    } else if (existente.cantidad() == cantidad) {
+      items.remove(existente);
+    } else {
+      items.remove(existente);
+      items.add(new ItemPedido(plato, existente.cantidad() - cantidad));
+    }
   }
-  ItemPedido existente = buscarItem(plato)
-    .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
-  if (existente.cantidad() < cantidad) {
-   throw new IllegalArgumentException("No hay suficientes unidades para restar");
-  } else if (existente.cantidad() == cantidad) {
-   items.remove(existente);
-  } else {
-   items.remove(existente);
-   items.add(new ItemPedido(plato, existente.cantidad() - cantidad));
+
+  public void quitar(Plato plato) {
+    ItemPedido existente = buscarItem(plato)
+        .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+    items.remove(existente);
   }
- }
 
- public void quitar(Plato plato) {
-  ItemPedido existente = buscarItem(plato)
-    .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
-  items.remove(existente);
- }
-
- public BigDecimal total() {
-  BigDecimal total = BigDecimal.ZERO;
-  for (ItemPedido item : items) {
-   BigDecimal precio = item.plato().getPrecio();
-   BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
-   total = total.add(precio.multiply(cantidad));
+  public BigDecimal total() {
+    BigDecimal total = BigDecimal.ZERO;
+    for (ItemPedido item : items) {
+      BigDecimal precio = item.plato().getPrecio();
+      BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
+      total = total.add(precio.multiply(cantidad));
+    }
+    return total;
   }
-  return total;
- }
 
- public void avanzarEstado() {
-  estado = switch (estado) {
-   case RECIBIDO -> EstadoPedido.EN_PREPARACION;
-   case EN_PREPARACION -> EstadoPedido.ENVIADO;
-   case ENVIADO -> throw new IllegalStateException("El pedido ya fue enviado");
-  };
- }
+  public void avanzarEstado() {
+    estado = switch (estado) {
+      case RECIBIDO -> EstadoPedido.EN_PREPARACION;
+      case EN_PREPARACION -> EstadoPedido.ENVIADO;
+      case ENVIADO -> throw new IllegalStateException("El pedido ya fue enviado");
+    };
+  }
 
- public EstadoPedido getEstado() {
-  return estado;
- }
+  public EstadoPedido getEstado() {
+    return estado;
+  }
 
- public List<ItemPedido> getItems() {
-  return List.copyOf(items);
- }
+  public List<ItemPedido> getItems() {
+    return List.copyOf(items);
+  }
 
- private Optional<ItemPedido> buscarItem(Plato plato) {
-  return items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
-    .findFirst();
- }
+  private Optional<ItemPedido> buscarItem(Plato plato) {
+    return items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
+        .findFirst();
+  }
 }
