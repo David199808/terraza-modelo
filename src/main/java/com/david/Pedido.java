@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class Pedido {
+public abstract class Pedido {
 
   private List<ItemPedido> items = new ArrayList<>();
   private EstadoPedido estado = EstadoPedido.RECIBIDO;
@@ -43,7 +43,7 @@ public class Pedido {
     items.remove(existente);
   }
 
-  public BigDecimal total() {
+  public BigDecimal subtotal() {
     BigDecimal total = BigDecimal.ZERO;
     for (ItemPedido item : items) {
       BigDecimal precio = item.plato().getPrecio();
@@ -51,6 +51,12 @@ public class Pedido {
       total = total.add(precio.multiply(cantidad));
     }
     return total;
+  }
+
+  public abstract BigDecimal costoEntrega();
+
+  public BigDecimal total() {
+    return subtotal().add(costoEntrega());
   }
 
   public void avanzarEstado() {

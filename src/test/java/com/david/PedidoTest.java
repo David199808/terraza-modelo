@@ -11,7 +11,7 @@ public class PedidoTest {
 
   @Test
   void agregarVariosItemsEnUnaSolaLinea() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
 
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
@@ -26,7 +26,7 @@ public class PedidoTest {
 
   @Test
   void restarUnoALaCantidadTotal() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -40,7 +40,7 @@ public class PedidoTest {
 
   @Test
   void restarUnoConCantidadUno() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -53,7 +53,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlRestarConCantidadMenorACero() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -66,7 +66,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlRestarConCantidadIgualACero() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -77,7 +77,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlRestarUnPlatoQueNoEsta() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -93,7 +93,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlRestarMasDeLaCantidad() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -106,7 +106,7 @@ public class PedidoTest {
 
   @Test
   void quitarUnPlatoDeLaListaSinEliminarLosDemas() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -124,7 +124,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlQuitarUnPlatoQueNoEstaEnElPedido() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -140,7 +140,7 @@ public class PedidoTest {
 
   @Test
   void calcularTotalConDiferentesPrecios() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -152,19 +152,19 @@ public class PedidoTest {
     pedido.agregar(plato, 2);
     pedido.agregar(plato2, 1);
 
-    assertThat(pedido.total()).isEqualByComparingTo("98000");
+    assertThat(pedido.subtotal()).isEqualByComparingTo("98000");
   }
 
   @Test
   void pedidoNuevoEmpiezaRecibido() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
 
     assertThat(pedido.getEstado()).isEqualTo(EstadoPedido.RECIBIDO);
   }
 
   @Test
   void avanzarUnaVezPasaAEnPreparacion() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
 
     pedido.avanzarEstado();
 
@@ -173,7 +173,7 @@ public class PedidoTest {
 
   @Test
   void avanzarDosVecesPasaAEnviado() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
 
     pedido.avanzarEstado();
     pedido.avanzarEstado();
@@ -183,7 +183,7 @@ public class PedidoTest {
 
   @Test
   void lanzarErrorAlAvanzarDespuesDeEnviado() {
-    Pedido pedido = new Pedido();
+    Pedido pedido = new PedidoRecoger();
 
     pedido.avanzarEstado();
     pedido.avanzarEstado();
