@@ -7,35 +7,48 @@ import java.util.Optional;
 
 public class Pedido {
 
-  private List<ItemPedido> items = new ArrayList<>();
-  private EstadoPedido estado = EstadoPedido.RECIBIDO;
+ private List<ItemPedido> items = new ArrayList<>();
+ private EstadoPedido estado = EstadoPedido.RECIBIDO;
 
-  public void agregar(Plato plato, int cantidad) {
-
-    Optional<ItemPedido> existentes = items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
-        .findFirst();
-
-    if (existentes.isPresent()) {
-      ItemPedido viejo = existentes.get();
-      items.remove(viejo);
-      items.add(new ItemPedido(plato, viejo.cantidad() + cantidad));
-    } else {
-      items.add(new ItemPedido(plato, cantidad));
-    }
+ public void agregar(Plato plato, int cantidad) {
+  Optional<ItemPedido> existentes = items.stream().filter(i -> i.plato().getId().equals(plato.getId()))
+    .findFirst();
+  if (existentes.isPresent()) {
+   ItemPedido viejo = existentes.get();
+   items.remove(viejo);
+   items.add(new ItemPedido(plato, viejo.cantidad() + cantidad));
+  } else {
+   items.add(new ItemPedido(plato, cantidad));
   }
+ }
 
-  public BigDecimal total() {
-    BigDecimal total = BigDecimal.ZERO;
-
-    for (ItemPedido item : items) {
-      BigDecimal precio = item.plato().getPrecio();
-      BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
-      total = total.add(precio.multiply(cantidad));
-    }
-    return total;
+ public void restar(Plato plato, int cantidad) {
+  if (cantidad <= 0) {
+   throw new IllegalArgumentException("La cantidad debe ser mayor que 0");
   }
-
-  public List<ItemPedido> getItems() {
-    return List.copyOf(items);
+  ItemPedido existente = items.stream().filter(i -> i.plato().getId().equals(plato.getId())).findFirst()
+    .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+  if (existente.cantidad() < cantidad) {
+   throw new IllegalArgumentException("No hay suficientes unidades para restar");
+  } else if (existente.cantidad() == cantidad) {
+   items.remove(existente);
+  } else {
+   items.remove(existente);
+   items.add(new ItemPedido(plato, existente.cantidad() - cantidad));
   }
+ }
+
+ public BigDecimal total() {
+  BigDecimal total = BigDecimal.ZERO;
+  for (ItemPedido item : items) {
+   BigDecimal precio = item.plato().getPrecio();
+   BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
+   total = total.add(precio.multiply(cantidad));
+  }
+  return total;
+ }
+
+ public List<ItemPedido> getItems() {
+  return List.copyOf(items);
+ }
 }

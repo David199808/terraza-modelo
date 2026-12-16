@@ -1,6 +1,7 @@
 package com.david;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 
@@ -21,6 +22,86 @@ public class PedidoTest {
 
     assertThat(pedido.getItems()).hasSize(1);
     assertThat(pedido.getItems().get(0).cantidad()).isEqualTo(5);
+  }
+
+  @Test
+  void restarUnoALaCantidadTotal() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+
+    pedido.agregar(plato, 5);
+    pedido.restar(plato, 1);
+
+    assertThat(pedido.getItems()).hasSize(1);
+    assertThat(pedido.getItems().get(0).cantidad()).isEqualTo(4);
+  }
+
+  @Test
+  void restarUnoConCantidadUno() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+
+    pedido.agregar(plato, 1);
+    pedido.restar(plato, 1);
+
+    assertThat(pedido.getItems()).hasSize(0);
+  }
+
+  @Test
+  void lanzarErrorAlRestarConCantidadMenorACero() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+
+    pedido.agregar(plato, 5);
+
+    assertThatThrownBy(() -> pedido.restar(plato, -2)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("La cantidad debe ser mayor que 0");
+  }
+
+  @Test
+  void lanzarErrorAlRestarConCantidadIgualACero() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+
+    assertThatThrownBy(() -> pedido.restar(plato, 0)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("La cantidad debe ser mayor que 0");
+  }
+
+  @Test
+  void lanzarErrorAlRestarUnPlatoQueNoEsta() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+    Plato plato2 = new Plato(2L, "Hamburguesa",
+        new BigDecimal("28000"), "Carne ahumada, salsas de la casa",
+        Categoria.HAMBURGUESAS);
+
+    pedido.agregar(plato, 5);
+
+    assertThatThrownBy(() -> pedido.restar(plato2, 1)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("El plato no está en el pedido");
+  }
+
+  @Test
+  void lanzarErrorAlRestarMasDeLaCantidad() {
+    Pedido pedido = new Pedido();
+    Plato plato = new Plato(1L, "Brocheta de camarón",
+        new BigDecimal("35000"), "Camarones en salsa de la casa",
+        Categoria.DEL_MAR);
+
+    pedido.agregar(plato, 5);
+
+    assertThatThrownBy(() -> pedido.restar(plato, 6)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("No hay suficientes unidades para restar");
   }
 
   @Test
