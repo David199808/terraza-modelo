@@ -141,7 +141,6 @@ public class PedidoTest {
   @Test
   void calcularTotalConDiferentesPrecios() {
     Pedido pedido = new Pedido();
-
     Plato plato = new Plato(1L, "Brocheta de camarón",
         new BigDecimal("35000"), "Camarones en salsa de la casa",
         Categoria.DEL_MAR);
@@ -154,5 +153,44 @@ public class PedidoTest {
     pedido.agregar(plato2, 1);
 
     assertThat(pedido.total()).isEqualByComparingTo("98000");
+  }
+
+  @Test
+  void pedidoNuevoEmpiezaRecibido() {
+    Pedido pedido = new Pedido();
+
+    assertThat(pedido.getEstado()).isEqualTo(EstadoPedido.RECIBIDO);
+  }
+
+  @Test
+  void avanzarUnaVezPasaAEnPreparacion() {
+    Pedido pedido = new Pedido();
+
+    pedido.avanzarEstado();
+
+    assertThat(pedido.getEstado()).isEqualTo(EstadoPedido.EN_PREPARACION);
+  }
+
+  @Test
+  void avanzarDosVecesPasaAEnviado() {
+    Pedido pedido = new Pedido();
+
+    pedido.avanzarEstado();
+    pedido.avanzarEstado();
+
+    assertThat(pedido.getEstado()).isEqualTo(EstadoPedido.ENVIADO);
+  }
+
+  @Test
+  void lanzarErrorAlAvanzarDespuesDeEnviado() {
+    Pedido pedido = new Pedido();
+
+    pedido.avanzarEstado();
+    pedido.avanzarEstado();
+
+    assertThatThrownBy(() -> pedido.avanzarEstado()).isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("El pedido ya fue enviado");
+
+    assertThat(pedido.getEstado()).isEqualTo(EstadoPedido.ENVIADO);
   }
 }

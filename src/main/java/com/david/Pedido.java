@@ -53,6 +53,18 @@ public class Pedido {
   return total;
  }
 
+ public void avanzarEstado() {
+  estado = switch (estado) {
+   case RECIBIDO -> EstadoPedido.EN_PREPARACION;
+   case EN_PREPARACION -> EstadoPedido.ENVIADO;
+   case ENVIADO -> throw new IllegalStateException("El pedido ya fue enviado");
+  };
+ }
+
+ public EstadoPedido getEstado() {
+  return estado;
+ }
+
  public List<ItemPedido> getItems() {
   return List.copyOf(items);
  }
