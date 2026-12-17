@@ -47,7 +47,7 @@ public abstract class Pedido {
       throw new IllegalArgumentException("La cantidad debe ser mayor que 0");
     }
     ItemPedido existente = buscarItem(plato)
-        .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+        .orElseThrow(() -> new PlatoNoEncontradoException("El plato no está en el pedido"));
     if (existente.cantidad() < cantidad) {
       throw new IllegalArgumentException("No hay suficientes unidades para restar");
     } else if (existente.cantidad() == cantidad) {
@@ -60,7 +60,7 @@ public abstract class Pedido {
 
   public void quitar(Plato plato) {
     ItemPedido existente = buscarItem(plato)
-        .orElseThrow(() -> new IllegalArgumentException("El plato no está en el pedido"));
+        .orElseThrow(() -> new PlatoNoEncontradoException("El plato no está en el pedido"));
     items.remove(existente);
   }
 

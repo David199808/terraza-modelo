@@ -87,7 +87,7 @@ public class PedidoTest {
 
     pedido.agregar(plato, 5);
 
-    assertThatThrownBy(() -> pedido.restar(plato2, 1)).isInstanceOf(IllegalArgumentException.class)
+    assertThatThrownBy(() -> pedido.restar(plato2, 1)).isInstanceOf(PlatoNoEncontradoException.class)
         .hasMessageContaining("El plato no está en el pedido");
   }
 
@@ -134,7 +134,7 @@ public class PedidoTest {
 
     pedido.agregar(plato, 6);
 
-    assertThatThrownBy(() -> pedido.quitar(plato2)).isInstanceOf(IllegalArgumentException.class)
+    assertThatThrownBy(() -> pedido.quitar(plato2)).isInstanceOf(PlatoNoEncontradoException.class)
         .hasMessageContaining("El plato no está en el pedido");
   }
 
