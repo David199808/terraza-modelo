@@ -12,6 +12,8 @@ public class PedidoDomicilio extends Pedido {
     if (direccion == null || direccion.isBlank()) {
       throw new IllegalArgumentException("La dirección no puede estar vacía");
     }
+
+    // Se acepta el 0 por las promociones de envío gratis.
     if (costoEnvio == null || costoEnvio.compareTo(BigDecimal.ZERO) < 0) {
 
       throw new IllegalArgumentException("El costo del envío es obligatorio y no puede ser negativo");
@@ -22,7 +24,6 @@ public class PedidoDomicilio extends Pedido {
   }
 
   @Override
-
   public BigDecimal costoEntrega() {
     return costoEnvio;
   }

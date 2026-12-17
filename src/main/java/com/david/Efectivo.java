@@ -2,6 +2,10 @@ package com.david;
 
 import java.math.BigDecimal;
 
+/**
+ * Calcula la devuelta y el montoEntregado llega en el constructor
+ * ya que solo el efectivo lo necesita.
+ */
 public class Efectivo implements MetodoDePago {
 
   private BigDecimal montoEntregado;
