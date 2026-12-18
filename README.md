@@ -51,6 +51,5 @@ Java 25 · Maven · JUnit 5 · AssertJ
 
 ## Próximos pasos
 
-- Excepciones propias, como `PlatoNoEncontradoException`.
 - Categorías iguales a la carta real del restaurante.
 - Backend con Spring Boot y SQL Server.
