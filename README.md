@@ -4,18 +4,20 @@ Modelo de dominio en Java para el sistema de pedidos de La Terraza, un restauran
 
 ## Clases
 
-| Clase             | Tipo             | Qué representa                                                    |
-| ----------------- | ---------------- | ----------------------------------------------------------------- |
-| `Plato`           | `class`          | Un plato de la carta: id, nombre, precio, descripción y categoría |
-| `Categoria`       | `enum`           | Las categorías de la carta                                        |
-| `ItemPedido`      | `record`         | Una línea del pedido: un plato y su cantidad                      |
-| `EstadoPedido`    | `enum`           | `RECIBIDO`, `EN_PREPARACION` y `ENVIADO`                          |
-| `Pedido`          | `abstract class` | Lo común a todo pedido: ítems, subtotal, total y estado           |
-| `PedidoDomicilio` | `class`          | Pedido con dirección y costo de envío                             |
-| `PedidoRecoger`   | `class`          | Pedido que se recoge en el local, sin costo de entrega            |
-| `MetodoDePago`    | `interface`      | Contrato de toda forma de pago                                    |
-| `Efectivo`        | `class`          | Pago en efectivo que calcula la devuelta                          |
-| `Transferencia`   | `class`          | Pago por Nequi, confirmado a mano con el comprobante              |
+| Clase                        | Tipo                | Qué representa                                                    |
+| ---------------------------- | ------------------- | ----------------------------------------------------------------- |
+| `Plato`                      | `class`             | Un plato de la carta: id, nombre, precio, descripción y categoría |
+| `Categoria`                  | `enum`              | Las categorías de la carta                                        |
+| `ItemPedido`                 | `record`            | Una línea del pedido: un plato y su cantidad                      |
+| `EstadoPedido`               | `enum`              | `RECIBIDO`, `EN_PREPARACION` y `ENVIADO`                          |
+| `Pedido`                     | `abstract class`    | Lo común a todo pedido: ítems, subtotal, total y estado           |
+| `PedidoDomicilio`            | `class`             | Pedido con dirección y costo de envío                             |
+| `PedidoRecoger`              | `class`             | Pedido que se recoge en el local, sin costo de entrega            |
+| `MetodoDePago`               | `interface`         | Contrato de toda forma de pago                                    |
+| `Efectivo`                   | `class`             | Pago en efectivo que calcula la devuelta                          |
+| `Transferencia`              | `class`             | Pago por Nequi, confirmado a mano con el comprobante              |
+| `PlatoNoEncontradoException` | `class` (excepción) | Error propio cuando un plato no está en el pedido                 |
+| `Repositorio<T>`             | `class` (genérica)  | CRUD genérico en memoria con un `HashMap`                         |
 
 ## Reglas de negocio
 
@@ -27,6 +29,7 @@ Modelo de dominio en Java para el sistema de pedidos de La Terraza, un restauran
 - El pedido solo avanza al estado siguiente, y no puede avanzar después de `ENVIADO`.
 - El pedido a domicilio necesita una dirección. El costo del envío no puede ser negativo, pero sí cero, por las promociones de envío gratis.
 - El efectivo entregado debe ser mayor que 0 y alcanzar para pagar el total.
+- No se puede eliminar del repositorio un elemento que no existe.
 
 ## Decisiones de diseño
 
@@ -36,10 +39,12 @@ Modelo de dominio en Java para el sistema de pedidos de La Terraza, un restauran
 - **`getItems()` devuelve una copia que no se puede modificar**, para que nadie se salte las reglas desde afuera.
 - **`Pedido` abstracto:** arma el total con `subtotal()` más `costoEntrega()`, y cada hijo responde cuánto cobra de entrega. Un nuevo tipo de pedido no obliga a tocar el código que ya funciona.
 - **`MetodoDePago` como interfaz:** cada forma de pago implementa `pagar` a su manera (polimorfismo). Agregar una tarjeta no cambia el pedido.
+- **Excepción propia `PlatoNoEncontradoException`:** hereda de `RuntimeException` y dice exactamente qué falló. En Spring Boot servirá para responder un 404.
+- **Repositorio genérico `Repositorio<T>`:** el mismo código guarda platos aquí y gastos en el proyecto `gestor-gastos`, sin cambiar una letra. Es la idea del `JpaRepository` de Spring Boot.
 
 ## Pruebas
 
-35 pruebas unitarias con JUnit 5 y AssertJ, con casos normales, límite y de error.
+41 pruebas unitarias con JUnit 5 y AssertJ, con casos normales, límite y de error.
 
 ```
 mvn test

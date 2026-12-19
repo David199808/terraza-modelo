@@ -64,25 +64,6 @@ public abstract class Pedido {
     items.remove(existente);
   }
 
-  public BigDecimal subtotal() {
-    BigDecimal total = BigDecimal.ZERO;
-    for (ItemPedido item : items) {
-      BigDecimal precio = item.plato().getPrecio();
-      BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
-      total = total.add(precio.multiply(cantidad));
-    }
-    return total;
-  }
-
-  /**
-   * Cada tipo de pedido lo responde a su manera.
-   */
-  public abstract BigDecimal costoEntrega();
-
-  public BigDecimal total() {
-    return subtotal().add(costoEntrega());
-  }
-
   /**
    * Solo puede avanzar al siguiente estado en orden.
    * 
@@ -95,6 +76,25 @@ public abstract class Pedido {
       case ENVIADO -> throw new IllegalStateException("El pedido ya fue enviado");
     };
   }
+
+  public BigDecimal subtotal() {
+    BigDecimal total = BigDecimal.ZERO;
+    for (ItemPedido item : items) {
+      BigDecimal precio = item.plato().getPrecio();
+      BigDecimal cantidad = BigDecimal.valueOf(item.cantidad());
+      total = total.add(precio.multiply(cantidad));
+    }
+    return total;
+  }
+
+  public BigDecimal total() {
+    return subtotal().add(costoEntrega());
+  }
+
+  /**
+   * Cada tipo de pedido lo responde a su manera.
+   */
+  public abstract BigDecimal costoEntrega();
 
   public EstadoPedido getEstado() {
     return estado;

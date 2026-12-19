@@ -8,5 +8,5 @@ import java.math.BigDecimal;
  */
 public interface MetodoDePago {
 
-    String pagar(BigDecimal total);
+  String pagar(BigDecimal total);
 }
